@@ -23,13 +23,11 @@ fun RestauranteProfileScreen(
     var nombre by remember { mutableStateOf("") }
     var direccion by remember { mutableStateOf("") }
     var telefono by remember { mutableStateOf("") }
+    var logoUrl by remember { mutableStateOf("") } // Nuevo campo para el logo
     var cargando by remember { mutableStateOf(true) }
     var guardando by remember { mutableStateOf(false) }
-    var mensaje by remember { mutableStateOf("") }
 
     val userId = auth.currentUser?.uid ?: ""
-
-    // Snackbar state
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -45,6 +43,7 @@ fun RestauranteProfileScreen(
                             nombre = r.nombre
                             direccion = r.direccion
                             telefono = r.telefono
+                            logoUrl = r.logoUrl ?: "" // cargar logo si existe
                         }
                     }
                     cargando = false
@@ -95,6 +94,12 @@ fun RestauranteProfileScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = logoUrl,
+                    onValueChange = { logoUrl = it },
+                    label = { Text("URL del Logo") },
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Button(
                     onClick = {
@@ -105,7 +110,7 @@ fun RestauranteProfileScreen(
                             return@Button
                         }
                         guardando = true
-                        val restaurante = Restaurante(nombre, direccion, telefono)
+                        val restaurante = Restaurante(nombre, direccion, telefono, logoUrl)
                         db.collection("restaurantes").document(userId)
                             .set(restaurante)
                             .addOnSuccessListener {
@@ -143,4 +148,5 @@ fun RestauranteProfileScreen(
         }
     }
 }
+
 
